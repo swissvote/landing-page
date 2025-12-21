@@ -42,10 +42,3 @@ Following Switzerland's approval of [swiyu](https://www.eid.admin.ch/en) (Septem
 We welcome contributions from cryptographers, security researchers, legal experts, and Swiss citizens.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
-
----
-
-## License
-
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-
