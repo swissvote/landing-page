@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track record – SwissVote</title>
+  <meta name="description" content="Counting errors, software bugs and fraud in Swiss votes from 2014 to 2026, and why the incidents we know about are only the ones that were caught." />
+  <meta name="theme-color" content="#da291c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The errors we know about – SwissVote" />
+  <meta property="og:description" content="Nine Swiss voting incidents, 2014 to 2026, and the survivorship bias behind them." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23da291c'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #da291c;
+      --red-ink: #b81f14;
+      --bg: #fbfaf8;
+      --surface: #ffffff;
+      --surface-2: #f3f1ed;
+      --ink: #141414;
+      --ink-2: #4a4a4a;
+      --ink-3: #6f6f6f;
+      --line: #e5e2dc;
+      --ok: #1a7f4b;
+      --radius: 18px;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.12);
+      --display: "Inter Tight", system-ui, sans-serif;
+      --body: "Inter", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --red: #ff4a3d;
+        --red-ink: #ff6e63;
+        --bg: #0e0e0f;
+        --surface: #161618;
+        --surface-2: #1d1d20;
+        --ink: #f3f2ef;
+        --ink-2: #c2c0bb;
+        --ink-3: #8f8d88;
+        --line: #2a2a2e;
+        --ok: #3ccf87;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px -16px rgba(0,0,0,.6);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 6px; }
+    h1, h2, h3 { font-family: var(--display); letter-spacing: -0.025em; line-height: 1.08; margin: 0; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .eyebrow { font: 500 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
+    .muted { color: var(--ink-2); }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; z-index: 100; }
+    .skip:focus { left: 8px; }
+
+    /* Nav */
+    nav.top {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid transparent; transition: border-color .2s;
+    }
+    nav.top.scrolled { border-bottom-color: var(--line); }
+    nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 19px var(--display); letter-spacing: -.02em; }
+    .brand svg { width: 28px; height: 28px; }
+    .links { display: flex; gap: 28px; align-items: center; }
+    .links a { text-decoration: none; font-size: 15px; color: var(--ink-2); }
+    .links a:hover { color: var(--ink); }
+    @media (max-width: 760px) { .links a:not(.btn) { display: none; } }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      font: 600 15px/1 var(--body); padding: 13px 20px; border-radius: 999px;
+      border: 1px solid transparent; transition: transform .15s, background .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--red); color: #fff !important; }
+    .btn-primary:hover { background: var(--red-ink); }
+    .btn-ghost { border-color: var(--line); background: var(--surface); color: var(--ink) !important; }
+    .btn-ghost:hover { border-color: var(--ink-3); }
+    .btn-sm { padding: 9px 16px; font-size: 14px; }
+    .btn svg { width: 16px; height: 16px; }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 96px 0 88px; }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 20%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 20%, transparent 75%);
+      opacity: .7;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero { padding: 64px 0; } }
+    .pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+      font-size: 14px; color: var(--ink-2); text-decoration: none; margin-bottom: 28px;
+    }
+    .pill b { background: var(--red); color: #fff; font: 600 12px/1 var(--body); padding: 5px 9px; border-radius: 999px; }
+    .hero h1 { font-size: clamp(44px, 7vw, 84px); font-weight: 800; }
+    .hero h1 em { font-style: normal; color: var(--red); }
+    .hero p.lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); max-width: 36ch; margin: 24px 0 36px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Receipt card */
+    .receipt {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+      padding: 26px; font-family: var(--mono); font-size: 13.5px; position: relative;
+      transform: rotate(1.2deg); animation: float 7s ease-in-out infinite;
+    }
+    @keyframes float { 50% { transform: rotate(1.2deg) translateY(-8px); } }
+    .receipt header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px dashed var(--line); margin-bottom: 14px; }
+    .receipt header span { font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; color: var(--ink-3); }
+    .receipt dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 9px 18px; }
+    .receipt dt { color: var(--ink-3); }
+    .receipt dd { margin: 0; text-align: right; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .receipt .checks { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); display: grid; gap: 8px; font-family: var(--body); font-size: 14.5px; }
+    .receipt .checks div { display: flex; gap: 10px; align-items: center; }
+    .ok { color: var(--ok); } .no { color: var(--red); }
+    .stamp {
+      position: absolute; right: -14px; top: -16px; background: var(--red); color: #fff;
+      font: 700 12px/1 var(--body); letter-spacing: .06em; text-transform: uppercase;
+      padding: 9px 13px; border-radius: 999px; transform: rotate(6deg); box-shadow: var(--shadow);
+    }
+
+    /* Sections */
+    section { padding: 96px 0; }
+    section.alt { background: var(--surface); border-block: 1px solid var(--line); }
+    .section-head { max-width: 720px; margin-bottom: 52px; }
+    .section-head h2 { font-size: clamp(32px, 4.4vw, 50px); font-weight: 700; margin: 14px 0 16px; }
+    .section-head p { font-size: 18px; color: var(--ink-2); margin: 0; }
+
+    /* Timeline */
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .timeline { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .timeline { grid-template-columns: 1fr; } }
+    .event { border-top: 2px solid var(--ink); padding-top: 18px; }
+    .event.hot { border-color: var(--red); }
+    .event time { font: 500 13px var(--mono); color: var(--ink-3); }
+    .event h3 { font-size: 21px; margin: 8px 0 10px; }
+    .event p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
+    @media (max-width: 720px) { .stat-row { grid-template-columns: 1fr; } }
+    .stat { background: var(--surface-2); border-radius: var(--radius); padding: 26px; }
+    section.alt .stat { background: var(--bg); }
+    .stat strong { display: block; font: 800 clamp(38px, 5vw, 54px)/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .stat span { display: block; margin-top: 10px; color: var(--ink-2); font-size: 15px; }
+
+    /* Pillars */
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .pillars { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 30px; transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
+    .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--red) 11%, transparent); color: var(--red); margin-bottom: 22px; }
+    .icon svg { width: 24px; height: 24px; }
+    .card h3 { font-size: 23px; margin-bottom: 10px; }
+    .card p { margin: 0 0 18px; color: var(--ink-2); font-size: 16px; }
+    .tag { display: inline-block; font: 500 12.5px var(--mono); color: var(--ink-3); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; margin: 0 4px 4px 0; }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: step; }
+    @media (max-width: 960px) { .steps { grid-template-columns: 1fr; } }
+    .step { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; }
+    .step::before { counter-increment: step; content: "0" counter(step); font: 500 13px var(--mono); color: var(--red); }
+    .step h3 { font-size: 19px; margin: 12px 0 8px; }
+    .step p { margin: 0; font-size: 15px; color: var(--ink-2); }
+
+    /* Properties */
+    .props { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    @media (max-width: 820px) { .props { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .props { grid-template-columns: 1fr; } }
+    .prop { padding: 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); margin: 0 -1px -1px 0; }
+    .prop h3 { font-size: 18px; display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .prop h3::before { content: ""; width: 8px; height: 8px; background: var(--red); border-radius: 2px; flex: none; }
+    .prop p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+    /* Compare */
+    .compare { width: 100%; border-collapse: collapse; font-size: 16px; }
+    .compare th, .compare td { text-align: left; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .compare thead th { font: 500 13px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+    .compare td:first-child { font-weight: 600; }
+    .compare td:nth-child(2) { color: var(--ink-3); }
+    .compare td:nth-child(3) { font-weight: 500; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+
+    /* Roadmap */
+    .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .roadmap { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .roadmap { grid-template-columns: 1fr; } }
+    .phase { padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+    .phase.now { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent); }
+    .phase .when { font: 500 13px var(--mono); color: var(--ink-3); display: flex; justify-content: space-between; }
+    .phase.now .when b { color: var(--red); font-weight: 600; }
+    .phase h3 { font-size: 20px; margin: 10px 0 12px; }
+    .phase ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; }
+    .phase li + li { margin-top: 4px; }
+
+    /* FAQ */
+    .faq { max-width: 820px; }
+    details { border-bottom: 1px solid var(--line); }
+    summary {
+      cursor: pointer; list-style: none; padding: 22px 40px 22px 0; position: relative;
+      font: 600 19px/1.35 var(--display); letter-spacing: -.01em;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+"; position: absolute; right: 4px; top: 18px; font: 400 28px var(--body); color: var(--red); transition: transform .2s;
+    }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { margin: 0 0 22px; color: var(--ink-2); max-width: 68ch; }
+
+    /* CTA */
+    .cta {
+      background: var(--red); color: #fff; border-radius: 28px; padding: clamp(36px, 6vw, 72px);
+      display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; position: relative; overflow: hidden;
+    }
+    @media (max-width: 820px) { .cta { grid-template-columns: 1fr; } }
+    .cta::after {
+      content: ""; position: absolute; right: -60px; bottom: -60px; width: 280px; height: 280px; opacity: .12;
+      background: #fff; clip-path: polygon(37.5% 0, 62.5% 0, 62.5% 37.5%, 100% 37.5%, 100% 62.5%, 62.5% 62.5%, 62.5% 100%, 37.5% 100%, 37.5% 62.5%, 0 62.5%, 0 37.5%, 37.5% 37.5%);
+    }
+    .cta h2 { font-size: clamp(32px, 4.4vw, 48px); font-weight: 800; }
+    .cta p { opacity: .92; font-size: 18px; margin: 16px 0 0; }
+    .cta ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; position: relative; z-index: 1; }
+    .cta li a {
+      display: flex; justify-content: space-between; align-items: center; text-decoration: none;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); padding: 16px 20px; border-radius: 14px; font-weight: 600;
+      transition: background .15s;
+    }
+    .cta li a:hover { background: rgba(255,255,255,.22); }
+
+    footer { padding: 56px 0 40px; color: var(--ink-3); font-size: 14px; }
+    footer .row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+    footer a { color: var(--ink-2); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+    .sources { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.7; }
+    .sources a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    .no-js .reveal { opacity: 1; transform: none; }
+    /* Incidents page */
+    .page-hero { padding: 88px 0 64px; position: relative; overflow: hidden; }
+    .page-hero h1 { font-size: clamp(42px, 6.4vw, 76px); font-weight: 800; max-width: 14ch; }
+    .page-hero h1 em { font-style: normal; color: var(--red); }
+    .page-hero p.lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); max-width: 58ch; margin: 24px 0 0; }
+    .back { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-3); text-decoration: none; margin-bottom: 28px; }
+    .back:hover { color: var(--ink); }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filters button {
+      font: 500 14px var(--body); padding: 8px 14px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+    }
+    .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    .ledger { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+    .entry { display: grid; grid-template-columns: 170px 1fr 180px; gap: 28px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+    @media (max-width: 820px) { .entry { grid-template-columns: 1fr; gap: 10px; } }
+    .entry .when time { display: block; font: 500 14px var(--mono); color: var(--ink); }
+    .entry .when span { display: block; font-size: 14px; color: var(--ink-3); margin-top: 4px; }
+    .entry h3 { font-size: 22px; margin-bottom: 8px; }
+    .entry p { margin: 0 0 10px; color: var(--ink-2); font-size: 16px; max-width: 64ch; }
+    .entry .found { font-size: 14.5px; color: var(--ink-3); }
+    .entry .found b { color: var(--ink-2); font-weight: 600; }
+    .entry .src { font-size: 13.5px; }
+    .entry .src a { color: var(--ink-3); text-underline-offset: 3px; text-decoration-color: var(--line); }
+    .entry .src a:hover { color: var(--ink); }
+    .kind { justify-self: start; font: 500 12.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-2); height: fit-content; }
+    @media (min-width: 821px) { .kind { justify-self: end; } }
+    .kind.paper { background: color-mix(in srgb, #c98a00 14%, transparent); border-color: transparent; }
+    .kind.software { background: color-mix(in srgb, #2f6fd6 14%, transparent); border-color: transparent; }
+    .kind.fraud { background: color-mix(in srgb, var(--red) 14%, transparent); border-color: transparent; }
+    .kind.evoting { background: color-mix(in srgb, #7a4cc2 14%, transparent); border-color: transparent; }
+    .entry[hidden] { display: none; }
+
+    .dark { background: #111112; color: #f3f2ef; --ink: #f3f2ef; --ink-2: #c2c0bb; --ink-3: #8f8d88; --line: #2a2a2e; --surface: #18181b; --bg: #111112; }
+    .bias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+    @media (max-width: 900px) { .bias-grid { grid-template-columns: 1fr; } }
+    .plane { width: 100%; max-width: 460px; height: auto; display: block; margin: 0 auto; }
+    .plane figcaption { text-align: center; }
+    figure { margin: 0; }
+    figure figcaption { font-size: 14px; color: var(--ink-3); margin-top: 14px; max-width: 46ch; margin-inline: auto; text-align: center; }
+    .points { display: grid; gap: 22px; margin-top: 8px; }
+    .point { padding-left: 22px; border-left: 2px solid var(--red); }
+    .point h3 { font-size: 20px; margin-bottom: 6px; }
+    .point p { margin: 0; color: var(--ink-2); font-size: 16px; }
+    blockquote { margin: 56px 0 0; padding: 28px 32px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); font: 600 clamp(20px, 2.4vw, 26px)/1.35 var(--display); letter-spacing: -.01em; }
+    blockquote cite { display: block; margin-top: 12px; font: 400 14px var(--body); color: var(--ink-3); font-style: normal; }
+
+    .fair { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .fair { grid-template-columns: 1fr; } }
+    .fair .card h3 { font-size: 20px; }
+  </style>
+</head>
+<body class="no-js">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="top" aria-label="Primary">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#da291c"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff"/></svg>
+        SwissVote
+      </a>
+      <div class="links">
+        <a href="index.html#why-now">Why now</a>
+        <a href="index.html#how">How it works</a>
+        <a href="incidents.html" aria-current="page" style="color:var(--ink)">Track record</a>
+        <a href="index.html#faq">FAQ</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/swissvote/landing-page/blob/main/whitepaper.md">Whitepaper</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="page-hero hero">
+      <div class="wrap">
+        <a class="back" href="index.html">← Back to SwissVote</a>
+        <div class="eyebrow">Track record</div>
+        <h1 style="margin-top:14px">The errors we <em>know</em> about.</h1>
+        <p class="lead">
+          Swiss votes are counted carefully and honestly. They are also counted by people, spreadsheets
+          and software, and all three make mistakes. Here is a record of the incidents that came to light,
+          and why they are only the visible part of the picture.
+        </p>
+      </div>
+    </header>
+
+    <section class="alt" style="padding-top:64px">
+      <div class="wrap">
+        <div class="stat-row" style="margin-top:0">
+          <div class="stat reveal"><strong>0.04%</strong><span>Error rate of hand counting, according to Parliament's own evaluation office (PVK, 2017)</span></div>
+          <div class="stat reveal"><strong>≈1,000</strong><span>Ballots that rate means in a federal vote with 2.5 million votes cast, and nobody knows which ones</span></div>
+          <div class="stat reveal"><strong>No</strong><span>General right to a recount in federal votes, even when the result is very close</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="incidents">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Incidents</span>
+          <h2>Nine incidents, 2014 to 2026.</h2>
+          <p>Paper counts, election software and e-voting all appear here. This list is not complete. Know of one we missed? <a href="https://github.com/swissvote/landing-page/issues" target="_blank" rel="noopener">Open an issue</a>.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter incidents">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="paper" aria-pressed="false">Counting</button>
+          <button type="button" data-filter="software" aria-pressed="false">Software</button>
+          <button type="button" data-filter="fraud" aria-pressed="false">Fraud</button>
+          <button type="button" data-filter="evoting" aria-pressed="false">E-voting</button>
+        </div>
+
+        <ol class="ledger" reversed>
+          <li class="entry" data-kind="paper">
+            <div class="when"><time datetime="2026-11-08">Nov 2026</time><span>Givisiez, FR</span></div>
+            <div>
+              <h3>Unchanged party lists counted twice</h3>
+              <p>In the Fribourg Grand Council election, unchanged lists were entered into the canton's election software together with the modified lists, so some were counted twice. A recount on 22 November corrected the party totals. The seat allocation did not change.</p>
+              <div class="found"><b>Found by:</b> a routine control check</div>
+              <div class="src"><a href="https://www.derbund.ch/givisiez-nachzaehlung-der-grossratswahlen-in-freiburg-860875879653" target="_blank" rel="noopener">Der Bund</a> · <a href="https://imticker.ch/nachzaehlung-in-givisiez-korrigiert-stimmen-bei-grossratswahl/" target="_blank" rel="noopener">imticker</a></div>
+            </div>
+            <span class="kind paper">Counting</span>
+          </li>
+
+          <li class="entry" data-kind="evoting">
+            <div class="when"><time datetime="2026-03-08">Mar 2026</time><span>Basel-Stadt</span></div>
+            <div>
+              <h3>2,048 e-votes cannot be decrypted</h3>
+              <p>PIN-protected USB sticks needed for decryption failed, so 2,048 electronic ballots could not be counted. The votes would not have changed any result. Basel-Stadt suspended its e-voting trials until the end of 2026, and the public prosecutor opened criminal proceedings.</p>
+              <div class="found"><b>Found by:</b> the system itself. It reported exactly how many ballots it could not read.</div>
+              <div class="src"><a href="https://www.swissinfo.ch/eng/swiss-abroad-community/e-voting-debacle-in-basel-embarrassing-glitch-or-serious-problem/91064032" target="_blank" rel="noopener">SWI swissinfo.ch</a> · <a href="https://www.theregister.com/on-prem/2026/03/11/swiss-e-vote-snafu-leaves-2048-ballots-unreadable/5230020" target="_blank" rel="noopener">The Register</a></div>
+            </div>
+            <span class="kind evoting">E-voting</span>
+          </li>
+
+          <li class="entry" data-kind="paper">
+            <div class="when"><time datetime="2025-02-09">Feb 2025</time><span>Schübelbach, SZ</span></div>
+            <div>
+              <h3>About 800 votes left out of the result</h3>
+              <p>Because of a breakdown in the commune's internal process, almost 800 votes on the Environmental Responsibility Initiative were not included in the final result. After correction the local result moved only slightly.</p>
+              <div class="found"><b>Found by:</b> the commune, which corrected the result afterwards</div>
+              <div class="src"><a href="https://www.nau.ch/ort/schubelbach/abstimmungspanne-schubelbach-erganzt-800-fehlende-stimmen-66909607" target="_blank" rel="noopener">nau.ch</a></div>
+            </div>
+            <span class="kind paper">Counting</span>
+          </li>
+
+          <li class="entry" data-kind="software">
+            <div class="when"><time datetime="2024">2024</time><span>City of St. Gallen</span></div>
+            <div>
+              <h3>A wrong Excel formula in a parliament election</h3>
+              <p>An external investigation found a counting error in the city parliament election caused by a faulty spreadsheet formula. The ballots were never recounted. The investigation found no errors in the federal votes counted at the same time.</p>
+              <div class="found"><b>Found by:</b> an external investigation by a political science institute (final report June 2025)</div>
+              <div class="src"><a href="https://www.stadt.sg.ch/content/dam/dokument_library/bb/sk/Schlussbericht%20vom%204.%20Juni%202025%20%C3%BCber%20die%20externe%20U.pdf" target="_blank" rel="noopener">City of St. Gallen, final report (PDF)</a></div>
+            </div>
+            <span class="kind software">Software</span>
+          </li>
+
+          <li class="entry" data-kind="paper">
+            <div class="when"><time datetime="2024-06-09">Jun 2024</time><span>Canton of Zug</span></div>
+            <div>
+              <h3>A whole cantonal vote annulled</h3>
+              <p>On the Transparency Initiative, communes counted ballots from incomplete envelopes that should have been set aside. The number of invalid votes counted could not be determined, and a recount could not fix it. The canton annulled the vote and held it again on 22 September 2024.</p>
+              <div class="found"><b>Found by:</b> the canton, after the vote. No recount was possible.</div>
+              <div class="src"><a href="https://zg.ch/de/news/2024/June/ungueltigkeit-der-abstimmung-vom-9-juni-2024-zu-transparenz-initiative-und-gegenvorschlag" target="_blank" rel="noopener">Canton of Zug</a> · <a href="https://www.srf.ch/news/schweiz/abstimmungen-9-juni-2024/zweite-abstimmung-noetig-zuger-abstimmung-zur-transparenz-initiative-ist-ungueltig" target="_blank" rel="noopener">SRF</a></div>
+            </div>
+            <span class="kind paper">Counting</span>
+          </li>
+
+          <li class="entry" data-kind="software">
+            <div class="when"><time datetime="2023-10-22">Oct 2023</time><span>Federal Statistical Office</span></div>
+            <div>
+              <h3>Wrong national party shares on election night</h3>
+              <p>After the National Council election, a programming error counted votes multiple times in three cantons. The published party shares were wrong, and the FDP was reported behind Die Mitte when it was in fact ahead. Seat allocation was not affected.</p>
+              <div class="found"><b>Found by:</b> the office's own quality checks, three days later</div>
+              <div class="src"><a href="https://www.admin.ch/gov/de/start/dokumentation/medienmitteilungen.msg-id-98354.html" target="_blank" rel="noopener">Federal Council</a> · <a href="https://www.srf.ch/news/schweiz/wahlen-2023/waehleranteile-waren-falsch-bund-verrechnet-sich-fdp-liegt-jetzt-doch-vor-der-mitte" target="_blank" rel="noopener">SRF</a></div>
+            </div>
+            <span class="kind software">Software</span>
+          </li>
+
+          <li class="entry" data-kind="paper">
+            <div class="when"><time datetime="2022-09-25">Sep 2022</time><span>Balsthal, SO</span></div>
+            <div>
+              <h3>Yes and No mixed up, and the canton's result flips</h3>
+              <p>On the AHV 21 pension reform, Balsthal first reported 1,352 Yes and 384 No. A recount found 888 Yes and 848 No. That turned the canton of Solothurn from a narrow Yes into a narrow No (45,959 to 46,300). The canton's plausibility check on voting Sunday had not caught it. The national result did not change.</p>
+              <div class="found"><b>Found by:</b> voters who doubted the result and told the commune president</div>
+              <div class="src"><a href="https://www.srf.ch/news/abstimmung-zur-ahv-reform-solothurner-gemeinde-verwechselt-ja-und-nein-stimmen" target="_blank" rel="noopener">SRF</a> · <a href="https://www.swissinfo.ch/ger/nein-statt-ja-solothurn-korrigiert-ahv-abstimmungsresultat/47930164" target="_blank" rel="noopener">swissinfo.ch</a> · <a href="https://www.luzernerzeitung.ch/solothurn/kanton-solothurn/abstimmung-balsthal-hat-falsch-gezaehlt-kanton-solothurn-hat-ahv-vorlage-doch-abgelehnt-ld.2349155" target="_blank" rel="noopener">Luzerner Zeitung</a></div>
+            </div>
+            <span class="kind paper">Counting</span>
+          </li>
+
+          <li class="entry" data-kind="fraud">
+            <div class="when"><time datetime="2017-03-05">Mar 2017</time><span>Brig-Glis &amp; Naters, VS</span></div>
+            <div>
+              <h3>Postal ballots stolen and forged</h3>
+              <p>Before the Valais cantonal elections, a man took voting material from mailboxes, filled it in and handed it in. According to the indictment about 150 forged ballots reached the ballot boxes. He was convicted and given a suspended prison sentence. The fraud may have cost the CSP Oberwallis a Grand Council seat. A request for a new count was rejected.</p>
+              <div class="found"><b>Found by:</b> forged envelopes that were intercepted</div>
+              <div class="src"><a href="https://www.srf.ch/news/wahlbetrug-im-wallis-mutmasslicher-wahlfaelscher-steht-vor-gericht" target="_blank" rel="noopener">SRF</a> · <a href="https://www.nau.ch/news/schweiz/helfer-des-mutmasslichen-wahlfalschers-im-wallis-verurteilt-65343592" target="_blank" rel="noopener">nau.ch</a> · <a href="https://www.nau.ch/politik/bundeshaus/justizkommission-lehnt-neuauszahlung-im-oberwallis-ab-65445036" target="_blank" rel="noopener">nau.ch (no recount)</a></div>
+            </div>
+            <span class="kind fraud">Fraud</span>
+          </li>
+
+          <li class="entry" data-kind="paper">
+            <div class="when"><time datetime="2014-05-18">May 2014</time><span>Neftenbach, ZH</span></div>
+            <div>
+              <h3>The Gripen vote counted wrong twice</h3>
+              <p>In the vote on buying Gripen fighter jets, Yes and No were swapped in the commune's result. A recount the next day showed that Neftenbach had in fact approved the purchase.</p>
+              <div class="found"><b>Found by:</b> a recount the following Monday</div>
+              <div class="src"><a href="https://www.20min.ch/story/zweimal-falsch-gezaehlt-bei-gripen-vorlage-874307536208" target="_blank" rel="noopener">20 Minuten</a></div>
+            </div>
+            <span class="kind paper">Counting</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="dark" id="survivorship">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Survivorship bias</span>
+          <h2>A list of caught errors is not a list of errors.</h2>
+          <p>In the Second World War, analysts studied the bullet holes on bombers that came back and proposed armouring the places that were hit most. The statistician Abraham Wald saw the flaw: planes hit in the other places never came back to be counted. The same logic applies to vote counting.</p>
+        </div>
+
+        <div class="bias-grid">
+          <figure class="reveal">
+            <svg class="plane" viewBox="0 0 400 300" role="img" aria-label="Sketch of a bomber seen from above. Red dots mark bullet holes on wings and fuselage; the engines and cockpit have none.">
+              <g fill="none" stroke="#5a5a60" stroke-width="2" stroke-linejoin="round">
+                <path d="M200 20 C212 20 216 40 216 70 L216 230 L262 262 L262 276 L208 262 L200 284 L192 262 L138 276 L138 262 L184 230 L184 70 C184 40 188 20 200 20 Z"/>
+                <path d="M184 110 L20 160 L20 178 L184 150 Z"/>
+                <path d="M216 110 L380 160 L380 178 L216 150 Z"/>
+                <rect x="78" y="128" width="22" height="34" rx="6"/>
+                <rect x="300" y="128" width="22" height="34" rx="6"/>
+                <rect x="130" y="114" width="20" height="32" rx="6"/>
+                <rect x="250" y="114" width="20" height="32" rx="6"/>
+              </g>
+              <g fill="#ff4a3d">
+                <circle cx="44" cy="164" r="3.4"/><circle cx="58" cy="158" r="3.4"/><circle cx="60" cy="170" r="3.4"/><circle cx="114" cy="146" r="3.4"/><circle cx="118" cy="156" r="3.4"/><circle cx="166" cy="134" r="3.4"/>
+                <circle cx="340" cy="152" r="3.4"/><circle cx="352" cy="166" r="3.4"/><circle cx="286" cy="148" r="3.4"/><circle cx="234" cy="134" r="3.4"/><circle cx="240" cy="144" r="3.4"/><circle cx="364" cy="170" r="3.4"/>
+                <circle cx="196" cy="180" r="3.4"/><circle cx="206" cy="196" r="3.4"/><circle cx="194" cy="212" r="3.4"/><circle cx="204" cy="222" r="3.4"/><circle cx="198" cy="168" r="3.4"/>
+                <circle cx="160" cy="266" r="3.4"/><circle cx="244" cy="264" r="3.4"/><circle cx="230" cy="256" r="3.4"/>
+              </g>
+            </svg>
+            <figcaption>The holes on returning planes showed where a plane could be hit and survive. The missing holes, on engines and cockpit, showed where it could not.</figcaption>
+          </figure>
+
+          <div class="points">
+            <div class="point reveal">
+              <h3>We see the errors that look wrong</h3>
+              <p>Balsthal was caught because voters doubted a 78% Yes. The same mistake on a closer vote, say 52% becoming 48%, would have looked normal, and nobody would have asked for a recount.</p>
+            </div>
+            <div class="point reveal">
+              <h3>Proving an error needs a recount, and a recount needs proof</h3>
+              <p>The Federal Supreme Court has said that counting errors happen, as experience shows, but can only be proven by recounting (BGE 136 II 132). Yet there is no general right to a recount in federal votes unless there are outside signs that something went wrong. Errors without outside signs stay unproven.</p>
+            </div>
+            <div class="point reveal">
+              <h3>Errors that cancel out vanish</h3>
+              <p>Parliament's evaluators put the hand-count error rate at 0.04%, but the deviation in the totals at only about 0.01%, because errors in different directions cancel. Small errors are judged negligible, so they are never investigated.</p>
+            </div>
+            <div class="point reveal">
+              <h3>Digital failures are loud, paper failures are quiet</h3>
+              <p>Basel's e-voting failure made international news partly because the system could state exactly what it had lost: 2,048 ballots. A paper count that is slightly off produces no such number. Being visible is not the same as being frequent.</p>
+            </div>
+          </div>
+        </div>
+
+        <blockquote class="reveal">
+          “Counting errors cannot be ruled out, as experience shows, and they can only be proven by recounting.”
+          <cite>Swiss Federal Supreme Court, BGE 136 II 132 (paraphrased translation)</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">What this means</span>
+          <h2>The question is not paper or digital. It is: what can you prove?</h2>
+          <p>Nothing here shows that Swiss votes are untrustworthy. Error rates are tiny and the people counting are honest. But "we haven't seen a problem" is weak evidence for any system, including ours.</p>
+        </div>
+        <div class="fair">
+          <article class="card reveal">
+            <h3>Errors should not need to look odd to be found</h3>
+            <p>In SwissVote every ballot gets a public inclusion proof, and every tally comes with a proof that it is correct. Anyone can check every result, not only the suspicious ones.</p>
+          </article>
+          <article class="card reveal">
+            <h3>No single USB stick, commune or office</h3>
+            <p>Decryption needs a quorum of cantons. Losing one key holder, the way Basel lost its decryption keys, does not lose any votes.</p>
+          </article>
+          <article class="card reveal">
+            <h3>Hold us to the same standard</h3>
+            <p>Survivorship bias cuts both ways. Our protocol is open so that its failure modes are found by reviewers, before any voter depends on it.</p>
+          </article>
+        </div>
+        <div class="cta-row" style="margin-top:44px">
+          <a class="btn btn-primary" href="https://github.com/swissvote/landing-page/blob/main/whitepaper.md">Read the whitepaper</a>
+          <a class="btn btn-ghost" href="https://github.com/swissvote/landing-page/issues" target="_blank" rel="noopener">Report a missing incident</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="row">
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#da291c"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff"/></svg>
+          SwissVote
+        </a>
+        <div>Independent open-source proposal · MIT licensed · <a href="https://github.com/swissvote/landing-page">GitHub</a></div>
+      </div>
+      <div class="sources">
+        Further sources:
+        <a href="https://www.parlament.ch/centers/documents/de/mm-gpk-n-2017-09-07-bericht-pvk-d.pdf" target="_blank" rel="noopener">PVK report on e-counting, 2017 (PDF)</a> ·
+        <a href="https://www.servat.unibe.ch/dfr/c2136132.html" target="_blank" rel="noopener">BGE 136 II 132</a> ·
+        <a href="https://www.servat.unibe.ch/dfr/bge/c1131442.html" target="_blank" rel="noopener">BGE 131 I 442</a> ·
+        <a href="https://en.wikipedia.org/wiki/Survivorship_bias" target="_blank" rel="noopener">Survivorship bias (Wikipedia)</a>.
+        Incident details are as reported in the linked articles. Compiled December 2026.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.body.classList.remove("no-js");
+    const nav = document.querySelector("nav.top");
+    const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 60 + "ms"; io.observe(el); });
+
+    const buttons = document.querySelectorAll(".filters button");
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      const f = b.dataset.filter;
+      document.querySelectorAll(".entry").forEach((e) => { e.hidden = f !== "all" && e.dataset.kind !== f; });
+    }));
+  </script>
+</body>
+</html>
