@@ -1,0 +1,125 @@
+/* Print styles for the SwissVote whitepaper (rendered with WeasyPrint). */
+
+@page {
+  size: A4;
+  margin: 22mm 20mm 24mm 20mm;
+  @top-left {
+    content: "SwissVote · Whitepaper";
+    font: 500 8pt "Inter", "DejaVu Sans", sans-serif;
+    color: #8a8a8a;
+  }
+  @top-right {
+    content: string(chapter);
+    font: 500 8pt "Inter", "DejaVu Sans", sans-serif;
+    color: #8a8a8a;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 500 8pt "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    color: #8a8a8a;
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-right { content: none; }
+}
+
+:root {
+  --red: #da291c;
+  --ink: #141414;
+  --ink-2: #4a4a4a;
+  --line: #e2dfd8;
+  --tint: #f5f3ef;
+}
+
+html {
+  font: 400 10pt/1.55 "Inter", "DejaVu Sans", sans-serif;
+  color: var(--ink);
+}
+
+/* Cover */
+.cover {
+  page: cover;
+  height: 297mm;
+  padding: 34mm 22mm 26mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: #fbfaf8;
+  border-top: 10mm solid var(--red);
+  break-after: page;
+}
+.cover-mark { display: flex; align-items: center; gap: 12px; font: 700 18pt "Inter", sans-serif; }
+.cover-mark svg { margin-right: 10px; vertical-align: middle; }
+.cover-title {
+  margin-top: 70mm;
+  font: 800 34pt/1.05 "Inter", "DejaVu Sans", sans-serif;
+  letter-spacing: -0.02em;
+  max-width: 150mm;
+}
+.cover-subtitle { margin-top: 8mm; font-size: 15pt; color: var(--ink-2); max-width: 140mm; }
+.cover-meta {
+  margin-top: auto;
+  padding-top: 6mm;
+  border-top: 1px solid var(--line);
+  font-size: 9pt;
+  color: var(--ink-2);
+  line-height: 1.8;
+}
+.mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+
+/* Headings */
+h1, h2, h3, h4 { font-family: "Inter", "DejaVu Sans", sans-serif; line-height: 1.2; break-after: avoid; }
+h2 {
+  string-set: chapter content();
+  font-size: 18pt;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  margin: 0 0 5mm;
+  padding-top: 3mm;
+  border-top: 3px solid var(--red);
+  break-before: page;
+}
+h3 { font-size: 12.5pt; font-weight: 700; margin: 7mm 0 2mm; }
+h4 { font-size: 10.5pt; font-weight: 700; margin: 5mm 0 1.5mm; }
+
+p, li { orphans: 3; widows: 3; }
+p { margin: 0 0 3mm; text-align: left; hyphens: auto; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+strong { font-weight: 700; }
+a { color: var(--red); text-decoration: none; }
+hr { display: none; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9pt; break-inside: avoid; }
+th { text-align: left; font-weight: 700; background: var(--tint); }
+th, td { padding: 1.8mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+/* Code and diagrams */
+code { font: 8.6pt "JetBrains Mono", "DejaVu Sans Mono", monospace; background: var(--tint); padding: 0 1mm; border-radius: 2px; }
+pre {
+  font: 7.4pt/1.25 "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  background: var(--tint);
+  border-left: 2px solid var(--red);
+  padding: 3mm 4mm;
+  margin: 3mm 0 5mm;
+  white-space: pre;
+  overflow: hidden;
+  break-inside: avoid;
+}
+pre code { background: none; padding: 0; font: inherit; }
+
+blockquote { margin: 3mm 0; padding: 1mm 0 1mm 5mm; border-left: 3px solid var(--line); color: var(--ink-2); }
+
+/* Table of contents (generated from the markdown's own list) */
+.toc-list a::after { content: leader(".") target-counter(attr(href), page); color: var(--ink-2); }
+.toc-list { padding-left: 7mm; font-size: 11pt; }
+.toc-list li { margin: 0 0 2mm; }
+.toc-list a { color: var(--ink); }
+
+/* Checklists from the roadmap */
+input[type="checkbox"] { margin-right: 2mm; }

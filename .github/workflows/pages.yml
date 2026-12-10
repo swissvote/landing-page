@@ -1,0 +1,70 @@
+name: Build site and whitepaper PDF
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [whitepaper.md, pdf/**, scripts/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install pandoc and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            pandoc fonts-inter fonts-jetbrains-mono fonts-noto-color-emoji \
+            libpango-1.0-0 libpangoft2-1.0-0
+          fc-cache -f
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install WeasyPrint
+        run: pip install "weasyprint>=66,<67"
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp index.html incidents.html whitepaper.md LICENSE _site/
+
+      - name: Build whitepaper PDF
+        run: python scripts/build_whitepaper.py _site/swissvote-whitepaper.pdf
+
+      - name: Keep the PDF with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: swissvote-whitepaper
+          path: _site/swissvote-whitepaper.pdf
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
