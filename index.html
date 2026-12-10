@@ -1,116 +1,609 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwissVote – Digital Democracy on Swiss Infrastructure</title>
+  <meta name="description" content="An open proposal for verifiable, privacy-preserving e-voting in Switzerland, built on the swiyu e-ID, a federation of the 26 cantons, and zero-knowledge proofs." />
+  <meta name="theme-color" content="#da291c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SwissVote – Digital Democracy on Swiss Infrastructure" />
+  <meta property="og:description" content="Prove you voted, never how. An open whitepaper for e-voting on swiyu, cantonal federation and zk-SNARKs." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23da291c'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #da291c;
+      --red-ink: #b81f14;
+      --bg: #fbfaf8;
+      --surface: #ffffff;
+      --surface-2: #f3f1ed;
+      --ink: #141414;
+      --ink-2: #4a4a4a;
+      --ink-3: #6f6f6f;
+      --line: #e5e2dc;
+      --ok: #1a7f4b;
+      --radius: 18px;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.12);
+      --display: "Inter Tight", system-ui, sans-serif;
+      --body: "Inter", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --red: #ff4a3d;
+        --red-ink: #ff6e63;
+        --bg: #0e0e0f;
+        --surface: #161618;
+        --surface-2: #1d1d20;
+        --ink: #f3f2ef;
+        --ink-2: #c2c0bb;
+        --ink-3: #8f8d88;
+        --line: #2a2a2e;
+        --ok: #3ccf87;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px -16px rgba(0,0,0,.6);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 6px; }
+    h1, h2, h3 { font-family: var(--display); letter-spacing: -0.025em; line-height: 1.08; margin: 0; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .eyebrow { font: 500 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
+    .muted { color: var(--ink-2); }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; z-index: 100; }
+    .skip:focus { left: 8px; }
 
-    <link
-      href="https://unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://use.fontawesome.com/releases/v5.14.0/css/all.css"
-    />
+    /* Nav */
+    nav.top {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid transparent; transition: border-color .2s;
+    }
+    nav.top.scrolled { border-bottom-color: var(--line); }
+    nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 19px var(--display); letter-spacing: -.02em; }
+    .brand svg { width: 28px; height: 28px; }
+    .links { display: flex; gap: 28px; align-items: center; }
+    .links a { text-decoration: none; font-size: 15px; color: var(--ink-2); }
+    .links a:hover { color: var(--ink); }
+    @media (max-width: 760px) { .links a:not(.btn) { display: none; } }
 
-    <title>SwissVote - A Vision for Digital Democracy</title>
-  </head>
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      font: 600 15px/1 var(--body); padding: 13px 20px; border-radius: 999px;
+      border: 1px solid transparent; transition: transform .15s, background .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--red); color: #fff !important; }
+    .btn-primary:hover { background: var(--red-ink); }
+    .btn-ghost { border-color: var(--line); background: var(--surface); color: var(--ink) !important; }
+    .btn-ghost:hover { border-color: var(--ink-3); }
+    .btn-sm { padding: 9px 16px; font-size: 14px; }
+    .btn svg { width: 16px; height: 16px; }
 
-  <body class="bg-gray-100 font-sans antialiased">
-    <!-- Hero Section -->
-    <header class="bg-white shadow-md">
-      <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6 md:px-8">
-        <h1 class="text-5xl font-bold text-purple-600">SwissVote</h1>
-        <p class="text-2xl mt-4 mb-4">A Vision for Digital Democracy</p>
-        <a
-          class="bg-purple-600 text-white px-6 py-3 rounded-full mt-12 hover:bg-purple-700 transition duration-200"
-          href="https://docs.google.com/document/d/1MJ3bzYl7eHdMvZ2FyLJvJfyf9p_qzLGUVU4qqlB0RMo/edit?usp=sharing"
-        >
-          Read the Whitepaper
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 96px 0 88px; }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 20%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 20%, transparent 75%);
+      opacity: .7;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .hero { padding: 64px 0; } }
+    .pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+      font-size: 14px; color: var(--ink-2); text-decoration: none; margin-bottom: 28px;
+    }
+    .pill b { background: var(--red); color: #fff; font: 600 12px/1 var(--body); padding: 5px 9px; border-radius: 999px; }
+    .hero h1 { font-size: clamp(44px, 7vw, 84px); font-weight: 800; }
+    .hero h1 em { font-style: normal; color: var(--red); }
+    .hero p.lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); max-width: 36ch; margin: 24px 0 36px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Receipt card */
+    .receipt {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+      padding: 26px; font-family: var(--mono); font-size: 13.5px; position: relative;
+      transform: rotate(1.2deg); animation: float 7s ease-in-out infinite;
+    }
+    @keyframes float { 50% { transform: rotate(1.2deg) translateY(-8px); } }
+    .receipt header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px dashed var(--line); margin-bottom: 14px; }
+    .receipt header span { font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; color: var(--ink-3); }
+    .receipt dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 9px 18px; }
+    .receipt dt { color: var(--ink-3); }
+    .receipt dd { margin: 0; text-align: right; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .receipt .checks { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); display: grid; gap: 8px; font-family: var(--body); font-size: 14.5px; }
+    .receipt .checks div { display: flex; gap: 10px; align-items: center; }
+    .ok { color: var(--ok); } .no { color: var(--red); }
+    .stamp {
+      position: absolute; right: -14px; top: -16px; background: var(--red); color: #fff;
+      font: 700 12px/1 var(--body); letter-spacing: .06em; text-transform: uppercase;
+      padding: 9px 13px; border-radius: 999px; transform: rotate(6deg); box-shadow: var(--shadow);
+    }
+
+    /* Sections */
+    section { padding: 96px 0; }
+    section.alt { background: var(--surface); border-block: 1px solid var(--line); }
+    .section-head { max-width: 720px; margin-bottom: 52px; }
+    .section-head h2 { font-size: clamp(32px, 4.4vw, 50px); font-weight: 700; margin: 14px 0 16px; }
+    .section-head p { font-size: 18px; color: var(--ink-2); margin: 0; }
+
+    /* Timeline */
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .timeline { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .timeline { grid-template-columns: 1fr; } }
+    .event { border-top: 2px solid var(--ink); padding-top: 18px; }
+    .event.hot { border-color: var(--red); }
+    .event time { font: 500 13px var(--mono); color: var(--ink-3); }
+    .event h3 { font-size: 21px; margin: 8px 0 10px; }
+    .event p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
+    @media (max-width: 720px) { .stat-row { grid-template-columns: 1fr; } }
+    .stat { background: var(--surface-2); border-radius: var(--radius); padding: 26px; }
+    section.alt .stat { background: var(--bg); }
+    .stat strong { display: block; font: 800 clamp(38px, 5vw, 54px)/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .stat span { display: block; margin-top: 10px; color: var(--ink-2); font-size: 15px; }
+
+    /* Pillars */
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .pillars { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 30px; transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
+    .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--red) 11%, transparent); color: var(--red); margin-bottom: 22px; }
+    .icon svg { width: 24px; height: 24px; }
+    .card h3 { font-size: 23px; margin-bottom: 10px; }
+    .card p { margin: 0 0 18px; color: var(--ink-2); font-size: 16px; }
+    .tag { display: inline-block; font: 500 12.5px var(--mono); color: var(--ink-3); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; margin: 0 4px 4px 0; }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: step; }
+    @media (max-width: 960px) { .steps { grid-template-columns: 1fr; } }
+    .step { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; }
+    .step::before { counter-increment: step; content: "0" counter(step); font: 500 13px var(--mono); color: var(--red); }
+    .step h3 { font-size: 19px; margin: 12px 0 8px; }
+    .step p { margin: 0; font-size: 15px; color: var(--ink-2); }
+
+    /* Properties */
+    .props { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    @media (max-width: 820px) { .props { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .props { grid-template-columns: 1fr; } }
+    .prop { padding: 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); margin: 0 -1px -1px 0; }
+    .prop h3 { font-size: 18px; display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .prop h3::before { content: ""; width: 8px; height: 8px; background: var(--red); border-radius: 2px; flex: none; }
+    .prop p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+    /* Compare */
+    .compare { width: 100%; border-collapse: collapse; font-size: 16px; }
+    .compare th, .compare td { text-align: left; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .compare thead th { font: 500 13px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+    .compare td:first-child { font-weight: 600; }
+    .compare td:nth-child(2) { color: var(--ink-3); }
+    .compare td:nth-child(3) { font-weight: 500; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+
+    /* Roadmap */
+    .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .roadmap { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .roadmap { grid-template-columns: 1fr; } }
+    .phase { padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+    .phase.now { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent); }
+    .phase .when { font: 500 13px var(--mono); color: var(--ink-3); display: flex; justify-content: space-between; }
+    .phase.now .when b { color: var(--red); font-weight: 600; }
+    .phase h3 { font-size: 20px; margin: 10px 0 12px; }
+    .phase ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; }
+    .phase li + li { margin-top: 4px; }
+
+    /* FAQ */
+    .faq { max-width: 820px; }
+    details { border-bottom: 1px solid var(--line); }
+    summary {
+      cursor: pointer; list-style: none; padding: 22px 40px 22px 0; position: relative;
+      font: 600 19px/1.35 var(--display); letter-spacing: -.01em;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+"; position: absolute; right: 4px; top: 18px; font: 400 28px var(--body); color: var(--red); transition: transform .2s;
+    }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { margin: 0 0 22px; color: var(--ink-2); max-width: 68ch; }
+
+    /* CTA */
+    .cta {
+      background: var(--red); color: #fff; border-radius: 28px; padding: clamp(36px, 6vw, 72px);
+      display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; position: relative; overflow: hidden;
+    }
+    @media (max-width: 820px) { .cta { grid-template-columns: 1fr; } }
+    .cta::after {
+      content: ""; position: absolute; right: -60px; bottom: -60px; width: 280px; height: 280px; opacity: .12;
+      background: #fff; clip-path: polygon(37.5% 0, 62.5% 0, 62.5% 37.5%, 100% 37.5%, 100% 62.5%, 62.5% 62.5%, 62.5% 100%, 37.5% 100%, 37.5% 62.5%, 0 62.5%, 0 37.5%, 37.5% 37.5%);
+    }
+    .cta h2 { font-size: clamp(32px, 4.4vw, 48px); font-weight: 800; }
+    .cta p { opacity: .92; font-size: 18px; margin: 16px 0 0; }
+    .cta ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; position: relative; z-index: 1; }
+    .cta li a {
+      display: flex; justify-content: space-between; align-items: center; text-decoration: none;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); padding: 16px 20px; border-radius: 14px; font-weight: 600;
+      transition: background .15s;
+    }
+    .cta li a:hover { background: rgba(255,255,255,.22); }
+
+    footer { padding: 56px 0 40px; color: var(--ink-3); font-size: 14px; }
+    footer .row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+    footer a { color: var(--ink-2); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+    .sources { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.7; }
+    .sources a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    .no-js .reveal { opacity: 1; transform: none; }
+  </style>
+</head>
+<body class="no-js">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="top" aria-label="Primary">
+    <div class="wrap">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#da291c"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff"/></svg>
+        SwissVote
+      </a>
+      <div class="links">
+        <a href="#why-now">Why now</a>
+        <a href="#how">How it works</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/swissvote/landing-page" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
         </a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <a class="pill" href="https://github.com/swissvote/landing-page/blob/main/whitepaper.md">
+            <b>v2.0</b> Whitepaper rebuilt on swiyu and the cantonal federation →
+          </a>
+          <h1>Prove you voted.<br /><em>Never how.</em></h1>
+          <p class="lead">
+            An open proposal for Swiss e-voting that runs on Swiss infrastructure:
+            the state e-ID, all 26 cantons as validators, and zero-knowledge proofs.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/swissvote/landing-page/blob/main/whitepaper.md">
+              Read the whitepaper
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#how">How it works</a>
+          </div>
+        </div>
+
+        <div aria-label="Example vote receipt" role="figure">
+          <div class="receipt">
+            <div class="stamp">Counted</div>
+            <header><span>Vote receipt</span><span>Federal vote</span></header>
+            <dl>
+              <dt>Commitment</dt><dd id="commit">0x7a3f…8b2c</dd>
+              <dt>Inclusion</dt><dd>Merkle path · 17 nodes</dd>
+              <dt>Signed by</dt><dd>18 / 26 cantons</dd>
+              <dt>Tally proof</dt><dd>zk-SNARK · valid</dd>
+            </dl>
+            <div class="checks">
+              <div><span class="ok" aria-hidden="true">✓</span> Your vote is in the final tally</div>
+              <div><span class="no" aria-hidden="true">✕</span> This receipt cannot reveal your choice</div>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
-    <!-- Main Section -->
-    <main class="max-w-4xl mx-auto pt-16 pb-32 px-4 sm:px-6 md:px-8">
-      <!-- Title -->
-      <h2 class="text-4xl font-bold mb-8">
-        Empowering Swiss Citizens Through Digital Voting
-      </h2>
-
-      <!-- Content -->
-      <p class="text-gray-700 leading-relaxed mb-12">
-        SwissVote stands at the forefront of a bold new era for Switzerland's democratic process. With a clear vision and unwavering commitment, we are championing the nation's transition towards an advanced digital voting system that seamlessly integrates the latest technological innovations. Yet, while we embrace the future, our approach is deeply rooted in the time-honored principles of Swiss democracy. By harmonizing tradition with innovation, SwissVote aspires to offer an inclusive, secure, and transparent platform, ensuring that every voice is heard and every vote counts in the digital age.
-      </p>
-
-      <!-- Highlights -->
-      <div class="grid gap-8 grid-cols-1 sm:grid-cols-2 mb-16">
-        <div
-          class="bg-purple-100 rounded-lg p-8 shadow-md hover:shadow-lg transition duration-200"
-        >
-          <i class="fas fa-lock text-purple-600 text-3xl"></i>
-          <h3 class="text-lg font-medium mt-4">Secure</h3>
-          <p class="mt-2 text-gray-700">
-            Protected against external attacks and internal manipulations
-            through decentralization and advanced encryption.
+    <!-- Why now -->
+    <section id="why-now" class="alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Why now</span>
+          <h2>Switzerland has the identity layer. The voting layer is still fragile.</h2>
+          <p>
+            Since 2025 Swiss voters have approved a state e-ID, and e-voting trials have run
+            into trouble again. Both point to the same gap: a voting system that is open,
+            sovereign and verifiable by design.
           </p>
         </div>
 
-        <div
-          class="bg-purple-100 rounded-lg p-8 shadow-md hover:shadow-lg transition duration-200"
-        >
-          <i class="fas fa-user-secret text-purple-600 text-3xl"></i>
-          <h3 class="text-lg font-medium mt-4">Private</h3>
-          <p class="mt-2 text-gray-700">
-            Guarantees the secrecy of votes through zero-knowledge proofs.
-          </p>
+        <div class="timeline">
+          <article class="event reveal">
+            <time datetime="2025-09-28">28 Sep 2025</time>
+            <h3>Voters approve the e-ID</h3>
+            <p>Voters approve the swiyu e-ID law with 50.4% yes. It is state-run, open source, privacy by design and free.</p>
+          </article>
+          <article class="event hot reveal">
+            <time datetime="2026-03-08">8 Mar 2026</time>
+            <h3>2,048 ballots locked out</h3>
+            <p>Basel-Stadt cannot decrypt its e-votes after USB keys fail. The canton suspends trials until the end of 2026.</p>
+          </article>
+          <article class="event reveal">
+            <time datetime="2026-06-30">30 Jun 2026</time>
+            <h3>swiyu launch slips</h3>
+            <p>The e-ID launch planned for December is postponed. The trust infrastructure is now expected in the first half of 2027.</p>
+          </article>
+          <article class="event hot reveal">
+            <time datetime="2027">2027 →</time>
+            <h3>The window opens</h3>
+            <p>The e-ID goes live and e-voting trials expand to more cantons. This is the moment to set the standard for how it should be built.</p>
+          </article>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat reveal"><strong data-count="800000">800,000</strong><span>Swiss citizens abroad who depend on uneven postal delivery to vote</span></div>
+          <div class="stat reveal"><strong>~4%</strong><span>of voters can vote online today, through capped cantonal trials</span></div>
+          <div class="stat reveal"><strong data-count="26">26</strong><span>cantons, a federation already built on mutual oversight</span></div>
         </div>
       </div>
+    </section>
 
-      <!-- CTA Button -->
-      <a
-        href="https://docs.google.com/document/d/1MJ3bzYl7eHdMvZ2FyLJvJfyf9p_qzLGUVU4qqlB0RMo/edit?usp=sharing"
-        class="bg-purple-600 text-white px-8 py-4 rounded-full inline-block hover:bg-purple-700 transition duration-200"
-      >
-        Read the White Paper
-      </a>
-
-      <!-- Github Link -->
-      <div class="text-center mt-12">
-        <a
-          href="https://github.com/swissvote/landing-page"
-          target="_blank"
-          class="text-purple-600 hover:underline"
-        >
-          View the Project on GitHub
-        </a>
-      </div>
-
-      <!-- Call to Action-->
-      <div
-        class="bg-purple-600 text-white py-8 px-12 rounded-lg shadow-md mx-auto mt-16 max-w-xl text-center hover:shadow-lg transition duration-200"
-      >
-        <h3 class="text-2xl font-bold mb-4">Want to Contribute?</h3>
-        <p class="mb-4">
-          We welcome contributions from the community to help improve SwissVote.
-        </p>
-        <a
-          href="https://github.com/swissvote/landing-page/blob/main/CONTRIBUTING.md"
-          target="_blank"
-          class="inline-block bg-purple-100 text-purple-600 py-3 px-6 rounded-full hover:bg-white hover:text-purple-600 transition duration-200"
-        >
-          Learn How to Get Involved
-        </a>
-      </div>
-
-      <div class="fixed inset-x-0 bottom-0 bg-white py-4">
-        <div class="text-center">
-          <a href="https://t.me/johnbd99" target="_blank" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">
-            <span class="fab fa-telegram-plane"></span>
-            <span class="ml-2">Get in Touch via Telegram</span>
-          </a>
+    <!-- Pillars -->
+    <section id="pillars">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Architecture</span>
+          <h2>Three pillars, all Swiss.</h2>
+          <p>Every component either has direct democratic approval or matches a constitutional structure Switzerland already has. It needs no foreign blockchain and no private vendor.</p>
+        </div>
+        <div class="pillars">
+          <article class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h3M5.5 17c.7-1.6 2-2.5 3.5-2.5s2.8.9 3.5 2.5"/></svg></div>
+            <h3>swiyu e-ID</h3>
+            <p>Voters authenticate with the state e-ID wallet. Selective disclosure shares only eligibility and district, never name or birth date.</p>
+            <span class="tag">OID4VP</span><span class="tag">SD-JWT</span><span class="tag">unlinkable</span>
+          </article>
+          <article class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><circle cx="12" cy="13" r="1.6"/><path d="M12 7.2v4.2M10.7 14l-4 2.8M13.3 14l4 2.8M7.2 18h9.6"/></svg></div>
+            <h3>Cantonal federation</h3>
+            <p>Each canton runs a node and holds one share of the election key. No single canton, and not the Confederation either, can alter or decrypt the vote alone.</p>
+            <span class="tag">threshold sigs</span><span class="tag">DKG</span><span class="tag">18-of-26 quorum</span>
+          </article>
+          <article class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Zero-knowledge proofs</h3>
+            <p>Ballots are encrypted on your device and proven valid without being opened. Only the final sum is ever decrypted, together with a proof that it is correct.</p>
+            <span class="tag">zk-SNARKs</span><span class="tag">ElGamal</span><span class="tag">homomorphic tally</span>
+          </article>
         </div>
       </div>
-    </main>
-  </body>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Voter experience</span>
+          <h2>Five steps on your phone, verifiable for ever.</h2>
+          <p>Voting takes less time than posting a ballot envelope. You can check the outcome without trusting anyone.</p>
+        </div>
+        <div class="steps">
+          <div class="step reveal"><h3>Authenticate</h3><p>Open the voting client and approve a swiyu request for eligibility and district only.</p></div>
+          <div class="step reveal"><h3>Choose</h3><p>Mark Yes or No. Your choice never leaves the device unencrypted.</p></div>
+          <div class="step reveal"><h3>Prove</h3><p>The client encrypts the ballot and generates a zk-proof that it is valid.</p></div>
+          <div class="step reveal"><h3>Submit</h3><p>Cantonal nodes verify the proof, mark your credential as used and co-sign it onto the public board.</p></div>
+          <div class="step reveal"><h3>Verify</h3><p>After the vote, check your receipt against the Merkle root and the published tally proof.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security properties -->
+    <section id="security">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Guarantees</span>
+          <h2>Built to survive a compromised government.</h2>
+          <p>The system stays secure even if any single actor is malicious, including the Confederation itself. Paper voting always remains available.</p>
+        </div>
+        <div class="props reveal">
+          <div class="prop"><h3>Eligibility</h3><p>Only verified voters, proven through the e-ID without exposing identity.</p></div>
+          <div class="prop"><h3>Uniqueness</h3><p>One credential gives one ballot, enforced by every canton.</p></div>
+          <div class="prop"><h3>Secrecy</h3><p>No node, authority or voter can link a ballot to a person.</p></div>
+          <div class="prop"><h3>Integrity</h3><p>An append-only, multiply mirrored bulletin board with threshold signatures.</p></div>
+          <div class="prop"><h3>Verifiability</h3><p>Anyone can check that every ballot is counted and that the tally is correct.</p></div>
+          <div class="prop"><h3>Coercion resistance</h3><p>Receipts prove you voted but cannot show how, so votes cannot be sold.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- v1 vs v2 -->
+    <section class="alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Evolution</span>
+          <h2>From blockchain experiment to Swiss sovereignty.</h2>
+          <p>Once voters approved swiyu, we rebuilt the proposal from scratch and removed every dependency outside Switzerland.</p>
+        </div>
+        <div class="table-wrap reveal">
+          <table class="compare">
+            <thead><tr><th scope="col">Aspect</th><th scope="col">v1 · 2023</th><th scope="col">v2 · Current</th></tr></thead>
+            <tbody>
+              <tr><td>Identity</td><td>SwissID (private)</td><td>swiyu (state-operated)</td></tr>
+              <tr><td>Infrastructure</td><td>ICP blockchain</td><td>Federation of 26 cantonal nodes</td></tr>
+              <tr><td>Privacy</td><td>zk-SNARKs</td><td>zk-SNARKs + threshold decryption</td></tr>
+              <tr><td>Sovereignty</td><td>Foreign platform</td><td>Fully Swiss, under Swiss law</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Roadmap</span>
+          <h2>From specification to every canton.</h2>
+          <p>A phased plan that follows the Federal Chancellery's VEleS authorization path. We are at the start of phase 1.</p>
+        </div>
+        <div class="roadmap">
+          <div class="phase now reveal">
+            <div class="when"><span>Year 1</span><b>● Now</b></div>
+            <h3>Foundation</h3>
+            <ul><li>Protocol specification</li><li>Formal security proofs</li><li>Reference prototype</li><li>Cantonal working group</li></ul>
+          </div>
+          <div class="phase reveal">
+            <div class="when"><span>Year 2</span></div>
+            <h3>Development</h3>
+            <ul><li>iOS, Android and web clients</li><li>Cantonal node software</li><li>swiyu integration</li><li>Testnet with 26 cantons</li></ul>
+          </div>
+          <div class="phase reveal">
+            <div class="when"><span>Year 3</span></div>
+            <h3>Pilot</h3>
+            <ul><li>3 to 5 cantons</li><li>Swiss abroad first</li><li>Public bug bounty</li><li>Second independent audit</li></ul>
+          </div>
+          <div class="phase reveal">
+            <div class="when"><span>Years 4–5</span></div>
+            <h3>Expansion</h3>
+            <ul><li>All cantons operational</li><li>Every federal vote</li><li>Cantonal and municipal ballots</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">FAQ</span>
+          <h2>Hard questions, honest answers.</h2>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>How is this different from the Swiss Post system in use today?</summary>
+            <p>Today's trials depend on one central operator and one cantonal setup per canton. SwissVote spreads trust across all 26 cantons with threshold cryptography, so no single key holder, and no single USB stick, can block or alter a result. Every line of code and every proof is public.</p>
+          </details>
+          <details>
+            <summary>The e-ID isn't live yet. Isn't this premature?</summary>
+            <p>No, the timing is right. The Confederation expects swiyu's trust infrastructure in 2027. Cryptographic protocols take years to specify, prove and audit, so the work has to start before the identity layer ships, not after.</p>
+          </details>
+          <details>
+            <summary>Could someone force me to show how I voted?</summary>
+            <p>No. Your receipt proves that your ballot was counted but says nothing about its content. That is deliberate: a voter who cannot prove their choice has nothing to sell and nothing to hand over under pressure.</p>
+          </details>
+          <details>
+            <summary>What about quantum computers?</summary>
+            <p>Today's zk-SNARKs rely on elliptic-curve assumptions. A migration path to post-quantum proof systems is listed as an open question in the whitepaper, and we welcome cryptographers who want to work on it.</p>
+          </details>
+          <details>
+            <summary>Will paper voting go away?</summary>
+            <p>Never. Graceful degradation is a core principle. Postal and in-person paper ballots stay available, and a system failure must never cost anyone their vote.</p>
+          </details>
+          <details>
+            <summary>Who is behind SwissVote?</summary>
+            <p>An independent, open-source initiative. It is not affiliated with the Confederation, any canton or any vendor. Contributions from cryptographers, lawyers and citizens are welcome.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section>
+      <div class="wrap">
+        <div class="cta reveal">
+          <div>
+            <h2>Democracy is open source. Help build it.</h2>
+            <p>We are looking for cryptographers, security researchers, legal experts and Swiss citizens at home and abroad to review the protocol, challenge the assumptions and push it forward.</p>
+          </div>
+          <ul>
+            <li><a href="https://github.com/swissvote/landing-page/blob/main/whitepaper.md">Read the whitepaper <span aria-hidden="true">→</span></a></li>
+            <li><a href="https://github.com/swissvote/landing-page/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute on GitHub <span aria-hidden="true">→</span></a></li>
+            <li><a href="https://github.com/swissvote/landing-page/issues" target="_blank" rel="noopener">Challenge the protocol <span aria-hidden="true">→</span></a></li>
+            <li><a href="https://t.me/johnbd99" target="_blank" rel="noopener">Talk to us on Telegram <span aria-hidden="true">→</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="row">
+        <a class="brand" href="#">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#da291c"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff"/></svg>
+          SwissVote
+        </a>
+        <div>Independent open-source proposal · MIT licensed · <a href="https://github.com/swissvote/landing-page">GitHub</a></div>
+      </div>
+      <div class="sources">
+        Sources:
+        <a href="https://www.eid.admin.ch/en" target="_blank" rel="noopener">swiyu / Federal e-ID</a> ·
+        <a href="https://www.bk.admin.ch/bk/en/home/politische-rechte/e-voting.html" target="_blank" rel="noopener">Federal Chancellery e-voting</a> ·
+        <a href="https://www.swissinfo.ch/eng/swiss-abroad-community/e-voting-debacle-in-basel-embarrassing-glitch-or-serious-problem/91064032" target="_blank" rel="noopener">SWI: Basel e-voting incident</a> ·
+        <a href="https://www.theregister.com/on-prem/2026/03/11/swiss-e-vote-snafu-leaves-2048-ballots-unreadable/5230020" target="_blank" rel="noopener">The Register: 2,048 ballots unreadable</a> ·
+        <a href="https://peopleofinternet.com/articles/switzerland-s-swiyu-e-id-slips-again-because-the-encryption-.html" target="_blank" rel="noopener">swiyu launch postponed</a>.
+        Figures as of December 2026.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.body.classList.remove("no-js");
+    const nav = document.querySelector("nav.top");
+    const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        const n = e.target.querySelector("[data-count]");
+        if (n && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const end = +n.dataset.count, t0 = performance.now(), dur = 1400;
+          const tick = (t) => {
+            const p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+            n.textContent = v.toLocaleString("en-US");
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll(".reveal").forEach((el, i) => {
+      el.style.transitionDelay = (i % 5) * 60 + "ms";
+      io.observe(el);
+    });
+
+    // Rotate a fresh-looking commitment hash on the receipt
+    const c = document.getElementById("commit");
+    const hex = () => Array.from({ length: 4 }, () => "0123456789abcdef"[Math.random() * 16 | 0]).join("");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(() => { c.textContent = `0x${hex()}…${hex()}`; }, 3200);
+    }
+  </script>
+</body>
 </html>
